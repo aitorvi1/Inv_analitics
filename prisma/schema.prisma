@@ -1,0 +1,77 @@
+generator client { provider = "prisma-client-js" }
+
+datasource db { provider = "sqlite" url = env("DATABASE_URL") }
+
+enum InstrumentType { STOCK ETF FUND CRYPTO CASH }
+enum ProviderType { MANUAL COINGECKO ALPHA_VANTAGE TWELVE_DATA YAHOO OTHER IMPORTED }
+enum TransactionType { BUY SELL DIVIDEND FEE DEPOSIT WITHDRAWAL TRANSFER_IN TRANSFER_OUT FUND_SUBSCRIPTION FUND_REDEMPTION INTEREST TAX }
+
+model Instrument {
+  id String @id @default(cuid())
+  name String
+  type InstrumentType
+  symbol String?
+  isin String?
+  provider ProviderType @default(MANUAL)
+  providerSymbol String?
+  currency String
+  broker String
+  transactions Transaction[]
+  prices Price[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Transaction {
+  id String @id @default(cuid())
+  instrumentId String
+  instrument Instrument @relation(fields:[instrumentId], references:[id], onDelete: Cascade)
+  date DateTime
+  type TransactionType
+  units Decimal? @db.Decimal(30,10)
+  price Decimal? @db.Decimal(30,10)
+  amount Decimal? @db.Decimal(30,10)
+  fee Decimal @default(0) @db.Decimal(30,10)
+  currency String
+  broker String
+  notes String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Price {
+  id String @id @default(cuid())
+  instrumentId String
+  instrument Instrument @relation(fields:[instrumentId], references:[id], onDelete: Cascade)
+  date DateTime
+  close Decimal @db.Decimal(30,10)
+  currency String
+  source ProviderType @default(MANUAL)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@unique([instrumentId, date])
+}
+
+model FxRate {
+  id String @id @default(cuid())
+  date DateTime
+  fromCurrency String
+  toCurrency String
+  rate Decimal @db.Decimal(30,10)
+  source String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@unique([date, fromCurrency, toCurrency])
+}
+
+model PortfolioSnapshot {
+  id String @id @default(cuid())
+  date DateTime @unique
+  totalValueBaseCurrency Decimal @db.Decimal(30,10)
+  investedCapital Decimal @db.Decimal(30,10)
+  realizedPnL Decimal @db.Decimal(30,10)
+  unrealizedPnL Decimal @db.Decimal(30,10)
+  currency String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
