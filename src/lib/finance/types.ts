@@ -1,0 +1,2 @@
+export type Position = {instrumentId:string; name:string; type:string; broker:string; currency:string; units:number; averageCost:number; invested:number; currentPrice:number; previousPrice:number; currentValue:number; realized:number; unrealized:number; totalPnL:number; totalReturnPct:number; dailyChange:number; dailyChangePct:number; weightPct:number};
+export type PortfolioSummary = {totalValue:number; invested:number; realized:number; unrealized:number; totalPnL:number; totalReturnPct:number; dailyChange:number; dailyChangePct:number};

@@ -1,0 +1,2 @@
+import { prisma } from '@/lib/prisma';import { buildPositions } from '@/lib/finance/holdings';import { summarizePortfolio } from '@/lib/finance/performance';
+export async function GET(){ const transactions=await prisma.transaction.findMany({include:{instrument:true}}); const prices=await prisma.price.findMany(); const positions=buildPositions(transactions,prices); const summary=summarizePortfolio(positions); return Response.json({summary,positions}); }

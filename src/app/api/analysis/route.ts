@@ -1,0 +1,2 @@
+import { prisma } from '@/lib/prisma';import { buildPositions } from '@/lib/finance/holdings';
+export async function GET(){ const tx=await prisma.transaction.findMany({include:{instrument:true}}); const prices=await prisma.price.findMany(); const p=buildPositions(tx,prices); const byType=Object.values(p.reduce((a,r)=>{a[r.type]=(a[r.type]||0)+r.currentValue; return a;},{} as Record<string,number>)).length; return Response.json({positions:p,totalAssets:p.length,byType}); }
